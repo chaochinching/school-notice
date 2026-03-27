@@ -3,127 +3,196 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>宜蘭縣壯圍國中 - 數位公告欄</title>
+    <title>中華國中 - 數位公告欄</title>
     <style>
-        /* 基礎樣式優化 */
-        body { font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; color: #333; }
-        .container { max-width: 800px; margin: 0 auto; }
-        header { text-align: center; margin-bottom: 30px; }
-        h1 { color: #2c3e50; margin-bottom: 5px; border-bottom: 3px solid #3498db; display: inline-block; padding-bottom: 5px; }
-        
-        /* 公告列表樣式 */
-        #notice-list { display: flex; flex-direction: column; gap: 12px; }
-        .notice-item { 
-            background: white; padding: 15px; border-radius: 8px; 
-            box-shadow: 0 2px 4px rgba(0,0,0,0.08); text-decoration: none; 
-            color: inherit; display: block; border-left: 5px solid #3498db;
-            transition: 0.2s;
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #f4f7f6;
         }
-        .notice-item:hover { transform: translateX(5px); background-color: #fafafa; }
-        
-        .notice-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: #888; margin-bottom: 5px; }
-        .unit-tag { color: #3498db; font-weight: bold; }
-        .notice-title { font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
 
-        /* 狀態訊息 */
-        .status-box { text-align: center; padding: 40px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-        .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 0 auto 15px; }
+        body {
+            font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 { color: var(--primary-color); border-bottom: 4px solid var(--accent-color); display: inline-block; padding-bottom: 5px; }
+
+        /* 公告列表 */
+        #notice-list { display: flex; flex-direction: column; gap: 15px; }
+
+        .notice-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 20px;
+            transition: transform 0.2s;
+            border-left: 6px solid var(--accent-color);
+        }
+
+        .notice-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+
+        /* 標題與標籤 */
+        .notice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .notice-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            flex: 1;
+            margin-right: 10px;
+            line-height: 1.4;
+        }
+
+        .badge-group { display: flex; gap: 5px; flex-wrap: wrap; }
+        .badge {
+            font-size: 0.75rem;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: #eef2f3;
+            color: #7f8c8d;
+            white-space: nowrap;
+        }
+        .badge-unit { background: #e3f2fd; color: #1976d2; font-weight: bold; }
+
+        /* 內容區塊 */
+        .notice-body {
+            font-size: 0.95rem;
+            color: #555;
+            line-height: 1.6;
+            background: #fafafa;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 10px 0;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .notice-footer {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #95a5a6;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+
+        /* 狀態提示 */
+        .status-box { text-align: center; padding: 50px; background: white; border-radius: 12px; }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid var(--accent-color); border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 0 auto 15px; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         
-        .error-msg { color: #e74c3c; font-weight: bold; }
-        button { background: #3498db; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; margin-top: 10px; }
+        .btn-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .btn-link:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
 
 <div class="container">
     <header>
-        <h1>📌 壯圍國中最新公告</h1>
+        <h1>🏛️ 中華國中 最新公告</h1>
     </header>
 
     <div id="status" class="status-box">
-        <div class="spinner"></div>
-        正在連線至宜蘭縣教育處伺服器...
+        <div class="loader"></div>
+        正在獲取校園資訊...
     </div>
-    
+
     <div id="notice-list"></div>
 </div>
 
 <script>
-    const targetUrl = 'https://eip.ilc.edu.tw/Schboardilc/Api/Board?school=chjh';
-    
-    // 代理伺服器列表
-    const proxies = [
-        url => `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
-        url => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`
-    ];
+    const API_TARGET = 'https://eip.ilc.edu.tw/Schboardilc/Api/Board?school=chjh';
+    // 透過代理伺服器解決 CORS
+    const PROXY = 'https://api.allorigins.win/get?url=' + encodeURIComponent(API_TARGET);
 
-    async function fetchWithRetry() {
-        const statusEl = document.getElementById('status');
+    async function loadNotices() {
         const listEl = document.getElementById('notice-list');
-        
-        // 嘗試不同的代理
-        for (let i = 0; i < proxies.length; i++) {
-            try {
-                console.log(`正在嘗試代理伺服器 ${i + 1}...`);
-                const response = await fetch(proxies[i](targetUrl));
-                
-                if (!response.ok) throw new Error('Proxy 無法回應');
+        const statusEl = document.getElementById('status');
 
-                let rawData;
-                const result = await response.json();
+        try {
+            const response = await fetch(PROXY);
+            if (!response.ok) throw new Error('伺服器連線失敗');
+            
+            const wrapper = await response.json();
+            const data = JSON.parse(wrapper.contents); // 解析 AllOrigins 包裝的內容
 
-                // 根據不同 Proxy 的回傳格式解析
-                if (result.contents) {
-                    // AllOrigins 格式
-                    rawData = JSON.parse(result.contents);
-                } else {
-                    // Codetabs 或其他直接回傳陣列的格式
-                    rawData = result;
-                }
-
-                renderNotices(rawData);
-                statusEl.style.display = 'none';
-                return; // 成功後直接跳出
-
-            } catch (err) {
-                console.warn(`代理 ${i + 1} 失敗:`, err);
-                if (i === proxies.length - 1) {
-                    // 如果所有代理都失敗了
-                    statusEl.innerHTML = `
-                        <div class="error-msg">❌ 公告載入失敗</div>
-                        <p style="font-size: 0.9rem;">原因：網路連線受阻或 API 暫時關閉</p>
-                        <button onclick="location.reload()">重新嘗試</button>
-                    `;
-                }
+            // 檢查資料結構中的 items
+            if (!data.items || data.items.length === 0) {
+                statusEl.innerHTML = "📭 目前尚無公告事項。";
+                return;
             }
+
+            statusEl.style.display = 'none';
+
+            data.items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'notice-card';
+
+                // 處理連結與附件（根據 API 結構）
+                const detailUrl = `https://eip.ilc.edu.tw/Schboardilc/Board/Detail?id=${item.id}`;
+                
+                card.innerHTML = `
+                    <div class="notice-header">
+                        <div class="notice-title">${item.subject}</div>
+                        <div class="badge-group">
+                            <span class="badge badge-unit">${item.mtype}</span>
+                            <span class="badge">👁️ ${item.hit}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="notice-body">
+                        ${item.body}
+                    </div>
+
+                    <div class="notice-footer">
+                        <span>👤 發布者：${item.postname}</span>
+                        <span>📅 日期：${item.postdate}</span>
+                    </div>
+                    
+                    <a href="${detailUrl}" target="_blank" class="btn-link">查看原始公告與附件 ↗</a>
+                `;
+                listEl.appendChild(card);
+            });
+
+        } catch (error) {
+            console.error(error);
+            statusEl.innerHTML = `
+                <div style="color: #e74c3c;">
+                    <p>❌ 讀取資料發生錯誤</p>
+                    <button onclick="location.reload()">重新整理</button>
+                </div>
+            `;
         }
     }
 
-    function renderNotices(data) {
-        const listEl = document.getElementById('notice-list');
-        if (!Array.isArray(data)) return;
-
-        data.forEach(item => {
-            const date = item.CreateDate ? item.CreateDate.split('T')[0] : '';
-            const link = `https://eip.ilc.edu.tw/Schboardilc/Board/Detail?id=${item.BoardId}`;
-            
-            const card = document.createElement('a');
-            card.href = link;
-            card.target = "_blank";
-            card.className = 'notice-item';
-            card.innerHTML = `
-                <div class="notice-meta">
-                    <span class="unit-tag">🏢 ${item.UnitName}</span>
-                    <span>📅 ${date}</span>
-                </div>
-                <div class="notice-title">${item.Title}</div>
-            `;
-            listEl.appendChild(card);
-        });
-    }
-
-    fetchWithRetry();
+    loadNotices();
 </script>
 
 </body>
