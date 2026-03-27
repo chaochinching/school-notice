@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宜蘭縣壯圍國中 - 數位公告欄</title>
+    <style>
+        /* 基礎樣式優化 */
+        body { font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 800px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { color: #2c3e50; margin-bottom: 5px; border-bottom: 3px solid #3498db; display: inline-block; padding-bottom: 5px; }
+        
+        /* 公告列表樣式 */
+        #notice-list { display: flex; flex-direction: column; gap: 12px; }
+        .notice-item { 
+            background: white; padding: 15px; border-radius: 8px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08); text-decoration: none; 
+            color: inherit; display: block; border-left: 5px solid #3498db;
+            transition: 0.2s;
+        }
+        .notice-item:hover { transform: translateX(5px); background-color: #fafafa; }
+        
+        .notice-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: #888; margin-bottom: 5px; }
+        .unit-tag { color: #3498db; font-weight: bold; }
+        .notice-title { font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
+
+        /* 狀態訊息 */
+        .status-box { text-align: center; padding: 40px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 0 auto 15px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .error-msg { color: #e74c3c; font-weight: bold; }
+        button { background: #3498db; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>📌 壯圍國中最新公告</h1>
+    </header>
+
+    <div id="status" class="status-box">
+        <div class="spinner"></div>
+        正在連線至宜蘭縣教育處伺服器...
+    </div>
+    
+    <div id="notice-list"></div>
+</div>
+
+<script>
+    const targetUrl = 'https://eip.ilc.edu.tw/Schboardilc/Api/Board?school=chjh';
+    
+    // 代理伺服器列表
+    const proxies = [
+        url => `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
+        url => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`
+    ];
+
+    async function fetchWithRetry() {
+        const statusEl = document.getElementById('status');
+        const listEl = document.getElementById('notice-list');
+        
+        // 嘗試不同的代理
+        for (let i = 0; i < proxies.length; i++) {
+            try {
+                console.log(`正在嘗試代理伺服器 ${i + 1}...`);
+                const response = await fetch(proxies[i](targetUrl));
+                
+                if (!response.ok) throw new Error('Proxy 無法回應');
+
+                let rawData;
+                const result = await response.json();
+
+                // 根據不同 Proxy 的回傳格式解析
+                if (result.contents) {
+                    // AllOrigins 格式
+                    rawData = JSON.parse(result.contents);
+                } else {
+                    // Codetabs 或其他直接回傳陣列的格式
+                    rawData = result;
+                }
+
+                renderNotices(rawData);
+                statusEl.style.display = 'none';
+                return; // 成功後直接跳出
+
+            } catch (err) {
+                console.warn(`代理 ${i + 1} 失敗:`, err);
+                if (i === proxies.length - 1) {
+                    // 如果所有代理都失敗了
+                    statusEl.innerHTML = `
+                        <div class="error-msg">❌ 公告載入失敗</div>
+                        <p style="font-size: 0.9rem;">原因：網路連線受阻或 API 暫時關閉</p>
+                        <button onclick="location.reload()">重新嘗試</button>
+                    `;
+                }
+            }
+        }
+    }
+
+    function renderNotices(data) {
+        const listEl = document.getElementById('notice-list');
+        if (!Array.isArray(data)) return;
+
+        data.forEach(item => {
+            const date = item.CreateDate ? item.CreateDate.split('T')[0] : '';
+            const link = `https://eip.ilc.edu.tw/Schboardilc/Board/Detail?id=${item.BoardId}`;
+            
+            const card = document.createElement('a');
+            card.href = link;
+            card.target = "_blank";
+            card.className = 'notice-item';
+            card.innerHTML = `
+                <div class="notice-meta">
+                    <span class="unit-tag">🏢 ${item.UnitName}</span>
+                    <span>📅 ${date}</span>
+                </div>
+                <div class="notice-title">${item.Title}</div>
+            `;
+            listEl.appendChild(card);
+        });
+    }
+
+    fetchWithRetry();
+</script>
+
+</body>
+</html>
